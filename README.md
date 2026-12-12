@@ -3,7 +3,7 @@
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
 [![Build](https://github.com/straplocked/analog-synth/actions/workflows/build.yml/badge.svg)](https://github.com/straplocked/analog-synth/actions/workflows/build.yml)
 
-Virtual analog synthesizer plugin inspired by the Sequential Prophet-6, built with JUCE 7.0.12.
+Virtual analog synthesizer plugin inspired by the Sequential Prophet-6, built with JUCE 8.0.18.
 
 ![AnalogSynth Screenshot](docs/screenshot.png)
 
@@ -80,7 +80,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for build instructions, coding convention
 
 ## Third-Party
 
-- **JUCE 7.0.12** — GPL-3.0 ([juce.com](https://juce.com))
+- **JUCE 8.0.18** — AGPL-3.0 ([juce.com](https://juce.com))
 - **Catch2 v3.5.2** — Boost Software License 1.0
 - **Inter font** — SIL Open Font License 1.1
 

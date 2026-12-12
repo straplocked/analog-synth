@@ -2,13 +2,13 @@
 
 AnalogSynth uses the following third-party libraries:
 
-## JUCE 7.0.12
+## JUCE 8.0.18
 
 - **Website**: https://juce.com
-- **License**: GNU General Public License v3.0 (some modules are ISC-licensed)
+- **License**: GNU Affero General Public License v3.0 (some modules are ISC-licensed)
 - **Used for**: Audio plugin framework, DSP utilities, GUI
 
-JUCE is dual-licensed under a commercial license and the GPL-3.0. This project uses JUCE under the GPL-3.0.
+JUCE 8 is dual-licensed under a commercial license and the AGPL-3.0. This project uses JUCE under the AGPL-3.0, which is compatible with this project's GPL-3.0 license.
 
 ## Catch2 v3.5.2
 

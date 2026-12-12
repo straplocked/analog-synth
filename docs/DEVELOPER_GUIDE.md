@@ -21,11 +21,11 @@ Artifacts in `build/AnalogSynth_artefacts/`. AU and VST3 auto-install to `~/Libr
 - `float` for audio processing, `double` for phase accumulators
 - Classes with the leak detector that are default-constructed as members need an explicit `= default` constructor
 
-## JUCE 7.0.12 API Notes
+## JUCE API Notes
 
-These are specific to JUCE 7 and differ from JUCE 8:
+The project was written against JUCE 7.0.12 and now builds on JUCE 8.0.18:
 
-- **Font**: use `juce::Font(float size)`, not `juce::FontOptions` (JUCE 8+)
+- **Font**: existing code uses `juce::Font(float size)`, which JUCE 8 deprecates in favour of `juce::FontOptions` (warning only; keeps legacy metrics)
 - **ParameterID**: constructor takes `(stringID, versionHint)` — e.g., `juce::ParameterID { "osc1_level", 1 }`
 - **Playhead**: use `getPosition()` returning `Optional<PositionInfo>`, then `getBpm()` etc. The old `getCurrentPosition()` is deprecated
 - **AudioProcessorEditor**: `getAudioProcessor()` returns a **pointer** (not reference) — dereference with `*`

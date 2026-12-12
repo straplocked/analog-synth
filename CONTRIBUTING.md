@@ -40,7 +40,7 @@ All tests must pass before submitting a pull request.
 - **camelCase** for methods, members, and constants
 - **`float`** for audio processing, **`double`** for phase accumulators
 - All classes use `JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR`
-- JUCE 7.0.12 API — use `juce::Font(float)` not `FontOptions`, `ParameterID(stringID, versionHint)`
+- JUCE 8.0.18 — existing code uses the pre-8 `juce::Font(float)` constructors (deprecated, legacy metrics), `ParameterID(stringID, versionHint)`
 
 ## Pull Request Process
 

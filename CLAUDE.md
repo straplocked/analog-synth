@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Virtual analog synthesizer plugin modeled after the Sequential Prophet-6, built with JUCE 7.0.12. Outputs VST3, AU, and Standalone formats.
+Virtual analog synthesizer plugin modeled after the Sequential Prophet-6, built with JUCE 8.0.18. Outputs VST3, AU, and Standalone formats.
 
 ## Build
 
@@ -92,4 +92,4 @@ cmake -B build && cmake --build build --target AnalogSynthTests
 - PascalCase classes, camelCase methods/members/constants
 - All classes use `JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR`
 - `float` for audio processing, `double` for phase accumulators
-- JUCE 7.0.12 API: use `juce::Font(float)` not `FontOptions`, `ParameterID(stringID, versionHint)`, `getPosition()` not `getCurrentPosition()` for playhead
+- JUCE 8.0.18 (upgraded from 7.0.12): existing code still uses the pre-8 `juce::Font(float)` constructors (deprecated in JUCE 8, kept for legacy metrics), `ParameterID(stringID, versionHint)`, `getPosition()` not `getCurrentPosition()` for playhead
