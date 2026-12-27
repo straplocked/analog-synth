@@ -26,7 +26,8 @@ AnalogSynthEditor::AnalogSynthEditor (AnalogSynthProcessor& p)
 
     mainPanel.attach (p.apvts);
     mainPanel.connectDisplayToAPVTS (p.apvts);
-    mainPanel.setPresetManager (&p.presetManager);
+    mainPanel.setPresetManager (p.presetManager);
+    onPresetFiles = [this] (const juce::StringArray& files) { mainPanel.importPresetFiles (files); };
     mainPanel.setMidiLearnManager (&p.midiLearnManager);
     mainPanel.setKeyboardState (&p.keyboardState);
     mainPanel.setEnvelopeLevels (p.getEnvLevelFilter(), p.getEnvLevelAmp(),

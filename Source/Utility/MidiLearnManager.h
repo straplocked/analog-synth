@@ -106,16 +106,18 @@ public:
 
     void removeMapping (const juce::String& paramID)
     {
-        const juce::SpinLock::ScopedLockType lock (mappingLock);
-        for (auto& m : ccToParam)
         {
-            if (m.paramID == paramID)
+            const juce::SpinLock::ScopedLockType lock (mappingLock);
+            for (auto& m : ccToParam)
             {
-                m = {};
-                break;
+                if (m.paramID == paramID)
+                {
+                    m = {};
+                    break;
+                }
             }
         }
-        notifyListeners();
+        notifyListeners();      // without the lock: listeners ask for the mappings
     }
 
     void removeMappingForCC (int ccNumber)
@@ -123,8 +125,10 @@ public:
         if (ccNumber < 0 || ccNumber > 127)
             return;
 
-        const juce::SpinLock::ScopedLockType lock (mappingLock);
-        ccToParam[static_cast<std::size_t> (ccNumber)] = {};
+        {
+            const juce::SpinLock::ScopedLockType lock (mappingLock);
+            ccToParam[static_cast<std::size_t> (ccNumber)] = {};
+        }
         notifyListeners();
     }
 
@@ -198,32 +202,21 @@ public:
 
     void loadFromState()
     {
-        auto midiLearnData = apvts.state.getChildWithName ("MIDI_LEARN_DATA");
-
-        const juce::SpinLock::ScopedLockType lock (mappingLock);
-        for (auto& m : ccToParam)
-            m = {};
-
-        if (! midiLearnData.isValid())
-            return;
-
-        for (int i = 0; i < midiLearnData.getNumChildren(); ++i)
+        const auto midiLearnData = apvts.state.getChildWithName ("MIDI_LEARN_DATA");
         {
-            auto mapEntry = midiLearnData.getChild (i);
-            if (mapEntry.hasType ("MAP"))
-            {
-                int cc = static_cast<int> (mapEntry.getProperty ("cc", -1));
-                juce::String paramID = mapEntry.getProperty ("param", "").toString();
+            const juce::SpinLock::ScopedLockType lock (mappingLock);
+            for (auto& m : ccToParam)
+                m = {};
 
-                if (cc >= 0 && cc < 128 && paramID.isNotEmpty())
-                {
-                    auto* param = apvts.getParameter (paramID);
-                    if (param != nullptr)
+            for (const auto& mapEntry : midiLearnData)
+            {
+                const int cc = mapEntry.getProperty ("cc", -1);
+                const auto paramID = mapEntry.getProperty ("param", "").toString();
+                if (mapEntry.hasType ("MAP") && cc >= 0 && cc < 128)
+                    if (auto* param = apvts.getParameter (paramID))
                         ccToParam[static_cast<std::size_t> (cc)] = { paramID, param };
-                }
             }
         }
-
         notifyListeners();
     }
 

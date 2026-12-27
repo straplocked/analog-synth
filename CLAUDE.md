@@ -39,7 +39,8 @@ MIDI → Arpeggiator (if enabled) → VoiceManager (6 voices)
 - `Source/PluginEditor.cpp` — Creates MainPanel, owns LookAndFeel
 - `Source/ParameterIDs.h` — `inline constexpr` string IDs for every parameter (~165 total)
 - `Source/ParameterLayout.h` — `createParameterLayout()` with custom skewed ranges
-- `Source/PresetManager.h` — XML preset save/load, 15 factory presets in `~/Library/Application Support/AnalogSynth/Presets/`
+- `Source/PresetManager.h/cpp` — `pfs::PresetLibrary` from `ThirdParty/pfs-core` (shared with the Advanced plugins, submodule): files, import, export. Says what presets leave alone (`isGlobal`)
+- `Source/FactoryPresets.cpp` — 62 factory presets, written in seconds and dB; the `Sound` builder converts to the engine's units
 - `Source/DSP/` — Voice engine: `VoiceManager`, `SynthVoice`, `PolyBLEPOscillator`, `FilterEngine`, `LadderFilter`, `ADSREnvelope`, `LFO`, `AnalogDrift`
 - `Source/FX/` — `FXBase` (polymorphic base), `FXChain` (serial, reorderable via `FXOrderUtils`), `DistortionEffect` (7 types), `CompressorEffect`, `ParametricEQEffect`, `ChorusEffect`, `DelayEffect` (tempo sync, ping-pong), `ReverbEffect`
 - `Source/UI/` — `MainPanel`, `RotaryKnob`, `FXModulePanel` (eurorack-style drag-and-drop FX modules), panel classes, `AnalogSynthLookAndFeel` (photorealistic theme with imperfections), `WaveformDisplay`
@@ -73,7 +74,13 @@ UI components attach to APVTS via `SliderAttachment`/`ButtonAttachment`/`ComboBo
 ```bash
 cmake -B build && cmake --build build --target AnalogSynthTests
 ./build/AnalogSynthTests
+
+# Presets, on the whole plugin (on headless Linux: xvfb-run)
+cmake --build build --target AnalogSynthPresetTests
+./build/AnalogSynthPresetTests
 ```
+
+`Tests/PresetTests.cpp` runs the shared preset tests of pfs-core, and checks that every factory preset is equally loud, does not clip and goes quiet after note-off.
 
 86 test cases using Catch2 v3.5.2 (amalgamated, header-only) in `Tests/`. Covers all pure DSP and utility classes:
 
@@ -87,7 +94,7 @@ cmake -B build && cmake --build build --target AnalogSynthTests
 
 ## Conventions
 
-- C++17, `juce::` prefix everywhere (no `using namespace juce`)
+- C++20, `juce::` prefix everywhere (no `using namespace juce`)
 - `#pragma once` for header guards
 - PascalCase classes, camelCase methods/members/constants
 - All classes use `JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR`

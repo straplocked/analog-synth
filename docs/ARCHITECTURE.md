@@ -64,7 +64,8 @@ Source/
 ├── PluginEditor.h/cpp       Editor shell: creates MainPanel, owns LookAndFeel
 ├── ParameterIDs.h           ~142 inline constexpr string IDs for all parameters
 ├── ParameterLayout.h        createLayout() — ranges, skews, defaults, choices
-├── PresetManager.h          XML preset save/load, 15 factory presets
+├── PresetManager.h/cpp      Presets: pfs::PresetLibrary from ThirdParty/pfs-core
+├── FactoryPresets.h/cpp     62 factory presets
 │
 ├── DSP/
 │   ├── VoiceManager.h/cpp   6-voice allocator: poly, mono (legato), unison
@@ -223,8 +224,7 @@ Amount controlled by the global **Slop** parameter (default 0.2).
 
 ## Preset System
 
-- **Format**: XML files (JUCE `ValueTree` serialization)
-- **Location**: `~/Library/Application Support/AnalogSynth/Presets/`
-- **Factory presets**: 15 presets auto-generated on first run; versioned via `_factory_v{N}.marker` file
-- **Version upgrades**: old factory presets are deleted and rebuilt when the version constant (`kFactoryPresetVersion`) increments
-- **User presets**: saved alongside factory presets as `{name}.xml`
+- **Shared code**: `PresetManager` derives from `pfs::PresetLibrary` (submodule `ThirdParty/pfs-core`, used by the Advanced plugins too), which does the files, import, export and the list; `pfs::PresetActions` is the menu, `pfs::PresetBrowserPanel` the browser
+- **Factory presets**: 62, in `FactoryPresets.cpp`; part of the program, not written to disk
+- **User presets**: one XML file each (JUCE `ValueTree`) in `~/Library/AnalogSynth/Presets/User/`. Exports are JSON with one or many presets
+- **Drawn LFO shapes** are part of a preset (`getDefaultSoundData`), Master Tune and the standalone tempo are not (`isGlobal`)

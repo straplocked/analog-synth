@@ -25,9 +25,7 @@
 #include "../ParameterIDs.h"
 #include "../PresetManager.h"
 
-class HeaderPanel : public juce::Component,
-                    private juce::Timer,
-                    public PresetManager::Listener
+class HeaderPanel : public juce::Component
 {
 public:
     HeaderPanel()
@@ -51,6 +49,9 @@ public:
         presetLabel.setFont (juce::Font (13.0f));
         presetLabel.setColour (juce::Label::textColourId, SynthColours::lcdText);
         presetLabel.setJustificationType (juce::Justification::centred);
+        presetLabel.setTooltip ("Browse presets");
+        presetLabel.setMouseCursor (juce::MouseCursor::PointingHandCursor);
+        presetLabel.addMouseListener (this, false);
         addAndMakeVisible (presetLabel);
 
         prevButton.setButtonText ("<");
@@ -60,16 +61,6 @@ public:
         addAndMakeVisible (prevButton);
         addAndMakeVisible (nextButton);
 
-        prevButton.onClick = [this] {
-            if (presetMgr != nullptr)
-                presetMgr->loadPreviousPreset();
-        };
-
-        nextButton.onClick = [this] {
-            if (presetMgr != nullptr)
-                presetMgr->loadNextPreset();
-        };
-
         saveButton.setButtonText ("SAVE");
         saveButton.setColour (juce::TextButton::buttonColourId, SynthColours::panelBg);
         addAndMakeVisible (saveButton);
@@ -77,9 +68,6 @@ public:
         menuButton.setButtonText ("...");
         menuButton.setColour (juce::TextButton::buttonColourId, SynthColours::panelBg);
         addAndMakeVisible (menuButton);
-
-        saveButton.onClick = [this] { handleSave(); };
-        menuButton.onClick = [this] { showMenuPopup(); };
 
         masterKnob = std::make_unique<RotaryKnob> ("MASTER", "dB");
         addAndMakeVisible (*masterKnob);
@@ -93,9 +81,7 @@ public:
 
     ~HeaderPanel() override
     {
-        stopTimer();
-        if (presetMgr != nullptr)
-            presetMgr->removeListener (this);
+        presetLabel.removeMouseListener (this);
     }
 
     void attach (juce::AudioProcessorValueTreeState& apvts)
@@ -103,22 +89,15 @@ public:
         masterKnob->attach (apvts, ParameterIDs::masterVol);
     }
 
-    void setPresetManager (PresetManager* mgr)
+    void setPresetManager (PresetManager& presets)
     {
-        if (presetMgr != nullptr)
-            presetMgr->removeListener (this);
+        presetActions = std::make_unique<pfs::PresetActions> (presets, *this);
+        presetActions->onTitleChange ([this] (const juce::String& title) { presetLabel.setText (title, juce::dontSendNotification); });
 
-        presetMgr = mgr;
-
-        if (presetMgr != nullptr)
-            presetMgr->addListener (this);
-
-        updatePresetLabel();
-    }
-
-    void presetChanged() override
-    {
-        updatePresetLabel();
+        prevButton.onClick = [&presets] { presets.previousPreset(); };
+        nextButton.onClick = [&presets] { presets.nextPreset(); };
+        saveButton.onClick = [this] { presetActions->save(); };
+        menuButton.onClick = [this] { showMenu(); };
     }
 
     void paint (juce::Graphics& g) override
@@ -171,231 +150,33 @@ public:
         lcdBounds = presetArea.toFloat();
     }
 
-    void mouseDown (const juce::MouseEvent& e) override
-    {
-        auto labelBounds = presetLabel.getBounds();
-        if (labelBounds.contains (e.getPosition()))
-            showPresetBrowserPopup();
-    }
+    /** The preset name or "Browse" in the menu was clicked. */
+    std::function<void()> onBrowsePresets;
 
 private:
-    void timerCallback() override {}
-
-    void updatePresetLabel()
+    void mouseUp (const juce::MouseEvent& e) override
     {
-        if (presetMgr == nullptr) return;
-
-        juce::String text;
-        if (presetMgr->getCurrentPresetIndex() >= 0)
-            text = presetMgr->getCurrentPresetName();
-        else
-            text = "INIT";
-
-        if (presetMgr->isDirty())
-            text += " *";
-
-        presetLabel.setText (text, juce::dontSendNotification);
+        if (e.eventComponent == &presetLabel && onBrowsePresets)
+            onBrowsePresets();
     }
 
-    // --- Preset browser popup (click on LCD area) ---
-
-    void showPresetBrowserPopup()
+    void showMenu()
     {
-        if (presetMgr == nullptr) return;
-
         juce::PopupMenu menu;
-
-        constexpr int kInitID = 90000;
-        constexpr int kPresetOffset = 1000;
-
-        menu.addItem (kInitID, "Init Preset");
-        menu.addSeparator();
-
-        // Factory section
-        menu.addSectionHeader ("FACTORY");
-        for (int i = 0; i < presetMgr->getNumPresets(); ++i)
+        menu.addItem ("Browse presets", [safe = juce::Component::SafePointer<HeaderPanel> (this)]
         {
-            if (presetMgr->isFactoryPreset (i))
-                menu.addItem (i + kPresetOffset, presetMgr->getPresetName (i),
-                              true, i == presetMgr->getCurrentPresetIndex());
-        }
-
-        menu.addSeparator();
-
-        // User section
-        menu.addSectionHeader ("USER");
-        bool hasUser = false;
-        for (int i = 0; i < presetMgr->getNumPresets(); ++i)
-        {
-            if (! presetMgr->isFactoryPreset (i))
-            {
-                menu.addItem (i + kPresetOffset, presetMgr->getPresetName (i),
-                              true, i == presetMgr->getCurrentPresetIndex());
-                hasUser = true;
-            }
-        }
-
-        if (! hasUser)
-            menu.addItem (-1, "(No user presets)", false);
-
-        menu.showMenuAsync (juce::PopupMenu::Options()
-                                .withTargetComponent (presetLabel)
-                                .withMinimumWidth (220),
-                            [this, kInitID, kPresetOffset] (int result)
-                            {
-                                if (result == kInitID)
-                                    presetMgr->initPreset();
-                                else if (result >= kPresetOffset)
-                                    presetMgr->loadPreset (result - kPresetOffset);
-                            });
-    }
-
-    // --- Save button ---
-
-    void handleSave()
-    {
-        if (presetMgr == nullptr) return;
-
-        if (presetMgr->getCurrentPresetIndex() >= 0
-            && ! presetMgr->isCurrentPresetFactory())
-        {
-            // Overwrite current user preset
-            presetMgr->saveUserPreset (presetMgr->getCurrentPresetName());
-        }
-        else
-        {
-            showSaveAsDialog();
-        }
-    }
-
-    // --- Menu button (...) ---
-
-    void showMenuPopup()
-    {
-        if (presetMgr == nullptr) return;
-
-        bool canEditCurrent = presetMgr->getCurrentPresetIndex() >= 0
-                              && ! presetMgr->isCurrentPresetFactory();
-
-        juce::PopupMenu menu;
-        menu.addItem (1, "Save As...");
-        menu.addItem (2, "Rename...", canEditCurrent);
-        menu.addItem (3, "Delete", canEditCurrent);
-        menu.addSeparator();
-        menu.addItem (4, "Init");
-
-        menu.showMenuAsync (juce::PopupMenu::Options()
-                                .withTargetComponent (menuButton),
-                            [this] (int result)
-                            {
-                                if (result == 1) showSaveAsDialog();
-                                else if (result == 2) showRenameDialog();
-                                else if (result == 3) showDeleteConfirmation();
-                                else if (result == 4) presetMgr->initPreset();
-                            });
-    }
-
-    // --- Dialogs ---
-
-    void showSaveAsDialog()
-    {
-        if (presetMgr == nullptr) return;
-
-        auto* aw = new juce::AlertWindow ("Save Preset",
-                                           "Enter a name for your preset:",
-                                           juce::MessageBoxIconType::NoIcon);
-        aw->addTextEditor ("name", "", "Preset Name:");
-        aw->addButton ("Save", 1);
-        aw->addButton ("Cancel", 0);
-
-        if (auto* te = aw->getTextEditor ("name"))
-        {
-            te->setWantsKeyboardFocus (true);
-            te->setEscapeAndReturnKeysConsumed (true);
-        }
-
-        aw->enterModalState (true, juce::ModalCallbackFunction::create (
-            [this, aw] (int result)
-            {
-                if (result == 1 && presetMgr != nullptr)
-                {
-                    auto name = aw->getTextEditorContents ("name").trim();
-                    if (name.isNotEmpty())
-                        presetMgr->saveUserPreset (name);
-                }
-                delete aw;
-            }), false);
-
-        juce::Timer::callAfterDelay (100, [aw]()
-        {
-            if (auto* te = aw->getTextEditor ("name"))
-                te->grabKeyboardFocus();
+            if (safe != nullptr && safe->onBrowsePresets)
+                safe->onBrowsePresets();
         });
-    }
-
-    void showRenameDialog()
-    {
-        if (presetMgr == nullptr || presetMgr->getCurrentPresetIndex() < 0) return;
-
-        auto currentName = presetMgr->getCurrentPresetName();
-
-        auto* aw = new juce::AlertWindow ("Rename Preset",
-                                           "Enter a new name:",
-                                           juce::MessageBoxIconType::NoIcon);
-        aw->addTextEditor ("name", currentName, "Preset Name:");
-        aw->addButton ("Rename", 1);
-        aw->addButton ("Cancel", 0);
-
-        if (auto* te = aw->getTextEditor ("name"))
-        {
-            te->setWantsKeyboardFocus (true);
-            te->setEscapeAndReturnKeysConsumed (true);
-        }
-
-        aw->enterModalState (true, juce::ModalCallbackFunction::create (
-            [this, aw] (int result)
-            {
-                if (result == 1 && presetMgr != nullptr)
-                {
-                    auto name = aw->getTextEditorContents ("name").trim();
-                    if (name.isNotEmpty())
-                        presetMgr->renameCurrentPreset (name);
-                }
-                delete aw;
-            }), false);
-
-        juce::Timer::callAfterDelay (100, [aw]()
-        {
-            if (auto* te = aw->getTextEditor ("name"))
-                te->grabKeyboardFocus();
-        });
-    }
-
-    void showDeleteConfirmation()
-    {
-        if (presetMgr == nullptr || presetMgr->getCurrentPresetIndex() < 0) return;
-
-        auto name = presetMgr->getCurrentPresetName();
-
-        auto* aw = new juce::AlertWindow ("Delete Preset",
-                                           "Delete \"" + name + "\"?",
-                                           juce::MessageBoxIconType::WarningIcon);
-        aw->addButton ("Delete", 1);
-        aw->addButton ("Cancel", 0);
-
-        aw->enterModalState (true, juce::ModalCallbackFunction::create (
-            [this, aw] (int result)
-            {
-                if (result == 1 && presetMgr != nullptr)
-                    presetMgr->deleteCurrentPreset();
-                delete aw;
-            }), false);
+        presetActions->addMenuItems (menu);
+        presetActions->addSettingsItems (menu);
+        menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (menuButton));
     }
 
     juce::Label titleLabel, subtitleLabel, presetLabel, voicesLabel;
     juce::TextButton prevButton, nextButton, saveButton, menuButton;
     std::unique_ptr<RotaryKnob> masterKnob;
-    PresetManager* presetMgr = nullptr;
+    std::unique_ptr<pfs::PresetActions> presetActions;
     juce::Rectangle<float> lcdBounds;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HeaderPanel)

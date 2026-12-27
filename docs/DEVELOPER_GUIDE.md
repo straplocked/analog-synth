@@ -14,7 +14,7 @@ Artifacts in `build/AnalogSynth_artefacts/`. AU and VST3 auto-install to `~/Libr
 
 ## Code Conventions
 
-- C++17, `juce::` prefix everywhere (no `using namespace juce`)
+- C++20, `juce::` prefix everywhere (no `using namespace juce`)
 - `#pragma once` for header guards
 - PascalCase classes, camelCase methods/members/constants
 - All classes use `JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR`
