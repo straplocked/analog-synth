@@ -98,7 +98,33 @@ public:
         }
     }
 
-    void setPresetManager (PresetManager* mgr) { headerPanel.setPresetManager (mgr); }
+    void setPresetManager (PresetManager& presets)
+    {
+        headerPanel.setPresetManager (presets);
+        headerPanel.onBrowsePresets = [this] { showPresetBrowser (! presetBrowser->isVisible()); };
+
+        pfs::PresetBrowserPanel::Style style;
+        style.background = SynthColours::recessDark;
+        style.textBright = SynthColours::silkscreen;
+        style.textDim = SynthColours::silkscreenDim;
+        style.selection = SynthColours::accent;
+        presetBrowser = std::make_unique<pfs::PresetBrowserPanel> (presets, favourites, style);
+        addChildComponent (*presetBrowser);
+        resized();
+    }
+
+    void showPresetBrowser (bool shouldShow)
+    {
+        presetBrowser->setVisible (shouldShow);
+        if (shouldShow)
+            presetBrowser->toFront (false);
+    }
+
+    void importPresetFiles (const juce::StringArray& paths)
+    {
+        showPresetBrowser (true);
+        presetBrowser->importFiles (paths);
+    }
 
     void setMidiLearnManager (MidiLearnManager* m)
     {
@@ -338,6 +364,9 @@ public:
         filterPanel.setBounds (midRow.removeFromLeft (filterW).reduced (6));
         mixerPanel.setBounds (midRow.removeFromLeft (mixerW).reduced (6));
         waveformDisplay.setBounds (midRow.reduced (6));
+
+        if (presetBrowser != nullptr)
+            presetBrowser->setBounds (getLocalBounds().withSizeKeepingCentre (460, 0).withTop (54).withBottom (getHeight() - 64));
     }
 
     bool keyPressed (const juce::KeyPress& key) override
@@ -366,6 +395,10 @@ private:
     {
         // Don't steal focus when a modal dialog is active (e.g. preset save/rename)
         if (juce::Component::getCurrentlyModalComponent() != nullptr)
+            return;
+
+        // The preset search needs the computer keyboard while one types in it
+        if (presetBrowser != nullptr && presetBrowser->isShowing() && focusedComponent != nullptr && presetBrowser->isParentOf (focusedComponent))
             return;
 
         // Whenever focus moves to something that isn't the keyboard,
@@ -400,6 +433,8 @@ private:
     TabbedBottomPanel tabbedPanel;
     PitchModWheelPanel wheelPanel;
     std::unique_ptr<juce::MidiKeyboardComponent> keyboard;
+    pfs::PresetMetadataStore favourites { pfs::PresetMetadataStore::defaultFile ("AnalogSynth") };
+    std::unique_ptr<pfs::PresetBrowserPanel> presetBrowser;
 
     // Octave controls
     juce::TextButton octaveDownBtn;

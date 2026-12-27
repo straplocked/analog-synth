@@ -23,7 +23,8 @@
 #include "UI/AnalogSynthLookAndFeel.h"
 #include "UI/MainPanel.h"
 
-class AnalogSynthEditor : public juce::AudioProcessorEditor
+class AnalogSynthEditor : public juce::AudioProcessorEditor,
+                          public pfs::PresetDropTarget
 {
 public:
     explicit AnalogSynthEditor (AnalogSynthProcessor&);

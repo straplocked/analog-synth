@@ -1,3 +1,6 @@
 [submodule "ThirdParty/JUCE"]
 	path = ThirdParty/JUCE
 	url = https://github.com/juce-framework/JUCE.git
+[submodule "ThirdParty/pfs-core"]
+	path = ThirdParty/pfs-core
+	url = https://github.com/straplocked/pfs-core

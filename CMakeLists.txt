@@ -7,10 +7,11 @@ endif()
 
 project(AnalogSynth VERSION 0.1.0)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_subdirectory(ThirdParty/JUCE)
+add_subdirectory(ThirdParty/pfs-core)
 
 # Embed font resources as binary data
 juce_add_binary_data(AnalogSynthBinaryData
@@ -38,6 +39,8 @@ juce_add_plugin(AnalogSynth
 target_sources(AnalogSynth PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
+    Source/PresetManager.cpp
+    Source/FactoryPresets.cpp
     Source/DSP/SynthVoice.cpp
     Source/DSP/VoiceManager.cpp
     Source/DSP/Arpeggiator.cpp
@@ -58,6 +61,8 @@ target_link_libraries(AnalogSynth
         juce::juce_audio_utils
         juce::juce_dsp
         AnalogSynthBinaryData
+        pfs_core
+        pfs_core_fonts
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
@@ -110,3 +115,9 @@ target_compile_definitions(AnalogSynthTests PUBLIC
     JUCE_STANDALONE_APPLICATION=1
     $<$<CXX_COMPILER_ID:MSVC>:_USE_MATH_DEFINES>
 )
+
+# ---- Preset Tests ---- (the whole plugin; JUCE UnitTest, shared tests from pfs-core)
+add_executable(AnalogSynthPresetTests Tests/PresetTests.cpp)
+target_include_directories(AnalogSynthPresetTests PRIVATE Source $<TARGET_PROPERTY:AnalogSynth,INCLUDE_DIRECTORIES>)
+target_compile_definitions(AnalogSynthPresetTests PRIVATE $<TARGET_PROPERTY:AnalogSynth,COMPILE_DEFINITIONS>)
+target_link_libraries(AnalogSynthPresetTests PRIVATE AnalogSynth pfs_test)

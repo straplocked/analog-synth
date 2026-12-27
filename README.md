@@ -21,13 +21,14 @@ Virtual analog synthesizer plugin inspired by the Sequential Prophet-6, built wi
 - **Drag-and-drop FX reordering** with eurorack-style module panels
 - **Voice modes**: Poly (6 voices), Mono (legato), Unison (6-voice stack with detune and stereo spread)
 - **Analog modeling**: per-voice pitch drift, phase jitter, and component tolerance variation
-- **15 factory presets** with user preset save/load
+- **62 factory presets** from basses and pads to drums and comedy sounds, each with a hint
+- **Your own presets**: save, rename, export one or all to a single file, import by drag and drop
 - **Photorealistic UI**: brushed metal faceplate, wood end-cheeks, 3D knobs, LCD oscilloscope
 
 ## Prerequisites
 
 - **CMake** 3.22+
-- **C++17** compiler (Clang, GCC 9+, or MSVC 2019+)
+- **C++20** compiler (Clang, GCC 11+, or MSVC 2019+)
 - **Git** with submodule support
 - **macOS**: Xcode or Command Line Tools
 - **Linux**: ALSA and X11 development packages

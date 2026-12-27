@@ -30,6 +30,7 @@ AnalogSynthProcessor::AnalogSynthProcessor()
     initLFOShapeData();
     midiLearnManager.loadFromState();
     apvts.state.addListener (this);
+    presetManager.applyUserDefault();
 
     auto logPath = juce::File::getSpecialLocation (juce::File::userDesktopDirectory)
                        .getChildFile ("AnalogSynth_debug.log")
@@ -40,33 +41,9 @@ AnalogSynthProcessor::AnalogSynthProcessor()
 
 void AnalogSynthProcessor::initLFOShapeData()
 {
-    if (! apvts.state.getChildWithName ("LFO_SHAPE_DATA").isValid())
-    {
-        juce::ValueTree shapeData ("LFO_SHAPE_DATA");
-
-        for (int lfoIdx = 0; lfoIdx < 3; ++lfoIdx)
-        {
-            juce::String prefix = "LFO" + juce::String (lfoIdx);
-
-            // Custom shape: default is ramp -1 to +1
-            juce::ValueTree custom (juce::Identifier (prefix + "_CUSTOM"));
-            custom.setProperty ("numPoints", 2, nullptr);
-            custom.setProperty ("x0", 0.0f, nullptr);
-            custom.setProperty ("y0", -1.0f, nullptr);
-            custom.setProperty ("x1", 1.0f, nullptr);
-            custom.setProperty ("y1", 1.0f, nullptr);
-            shapeData.addChild (custom, -1, nullptr);
-
-            // Step sequencer: default is 16 steps all at 0
-            juce::ValueTree stepSeq (juce::Identifier (prefix + "_STEPSEQ"));
-            stepSeq.setProperty ("numSteps", 16, nullptr);
-            for (int s = 0; s < 16; ++s)
-                stepSeq.setProperty (juce::Identifier ("s" + juce::String (s)), 0.0f, nullptr);
-            shapeData.addChild (stepSeq, -1, nullptr);
-        }
-
-        apvts.state.addChild (shapeData, -1, nullptr);
-    }
+    const auto shapes = PresetManager::makeDefaultLFOShapes();
+    if (! apvts.state.getChildWithName (shapes.getType()).isValid())
+        apvts.state.addChild (shapes, -1, nullptr);
 }
 
 AnalogSynthProcessor::~AnalogSynthProcessor()
@@ -143,6 +120,16 @@ void AnalogSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
 
     // Pass BPM to voice manager for LFO tempo sync
     voiceManager.setBpm (currentBpm);
+
+    // A note that is held while the arpeggiator or the voice mode changes, as
+    // presets do, would never get its note-off
+    const auto isOn = [this] (const char* id) { return apvts.getRawParameterValue (id)->load() > 0.5f; };
+    const int noteRouting = (arpEnabled ? 1 : 0) + (isOn (ParameterIDs::monoMode) ? 2 : 0) + (isOn (ParameterIDs::unison) ? 4 : 0);
+    if (noteRouting != lastNoteRouting)
+    {
+        voiceManager.allNotesOff();
+        lastNoteRouting = noteRouting;
+    }
 
     // Update all voice parameters from APVTS (includes per-voice drift)
     voiceManager.updateParameters (apvts);
@@ -342,6 +329,7 @@ void AnalogSynthProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     midiLearnManager.saveToState();
     auto state = apvts.copyState();
+    presetManager.writeSelection (state);
     std::unique_ptr<juce::XmlElement> xml (state.createXml());
     copyXmlToBinary (*xml, destData);
 }
@@ -351,9 +339,11 @@ void AnalogSynthProcessor::setStateInformation (const void* data, int sizeInByte
     std::unique_ptr<juce::XmlElement> xml (getXmlFromBinary (data, sizeInBytes));
     if (xml != nullptr && xml->hasTagName (apvts.state.getType()))
     {
-        apvts.replaceState (juce::ValueTree::fromXml (*xml));
+        const auto state = juce::ValueTree::fromXml (*xml);
+        apvts.replaceState (state);
         initLFOShapeData(); // Ensure shape data exists after preset load
         midiLearnManager.loadFromState();
+        presetManager.readSelection (state);
     }
 }
 

@@ -59,6 +59,9 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    PresetManager& getPresetManager()               { return presetManager; }
+    juce::AudioProcessorValueTreeState& getAPVTS()  { return apvts; }
+
     juce::AudioProcessorValueTreeState apvts;
     PresetManager presetManager { apvts };
     MidiLearnManager midiLearnManager { apvts };
@@ -75,6 +78,7 @@ private:
     VoiceManager voiceManager;
     Arpeggiator arpeggiator;
     FXChain fxChain;
+    int lastNoteRouting = 0;
 
     void initLFOShapeData();
 

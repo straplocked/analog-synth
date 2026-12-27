@@ -300,56 +300,124 @@ On-screen MIDI keyboard with octave shift buttons (or press **Z** / **X** keys).
 
 ## Presets
 
-Factory presets are stored in `~/Library/Application Support/AnalogSynth/Presets/Factory/`.
-User presets are stored in `~/Library/Application Support/AnalogSynth/Presets/User/`.
+62 factory presets come with the synth. Your own are in
+`~/Library/AnalogSynth/Presets/User/` on macOS, one XML file each; **... > Show my preset folder** opens it.
 
 ### Browsing Presets
 
-- **Click the preset name** in the header LCD to open a dropdown browser with Factory and User sections
+- **Click the preset name** in the header LCD to open the browser: search, categories, favourites, and a hint per preset
 - Use the **<** and **>** buttons to cycle through presets
-- The LCD shows **" *"** after the name when you've edited parameters since loading
+- The LCD shows **" *"** after the name when a setting has changed since loading
 
-### Saving & Managing Presets
+### Saving & Sharing Presets
 
-- **SAVE button**: Overwrites the current user preset, or opens Save As for factory/INIT presets
-- **... menu**: Access Save As, Rename, Delete, and Init
-  - **Save As**: Save current settings as a new user preset
-  - **Rename**: Rename the current user preset (factory presets are read-only)
-  - **Delete**: Delete the current user preset (factory presets cannot be deleted)
-  - **Init**: Reset all parameters to defaults
+- **SAVE button**: overwrites your current preset, or opens Save As for a factory preset
+- **... menu**: Save as (name and category), import, export the current settings or all your presets to one file, copy and paste settings, start settings for new instances, reset all settings
+- **Right-click a preset in the browser** to rename, delete or export it. Deleted presets go to the trash
+- **Drag preset files or folders onto the window** to import them. Nothing of yours is overwritten: a preset with a name you already use gets a number, unless it is the same sound
+
+Importing and exporting never change the sound that is playing. A preset leaves Master Tune and the standalone tempo alone.
 
 ### Factory Presets
 
-| # | Name | Description |
-|---|------|-------------|
-| 01 | Classic Saw Pad | Two detuned saws with filter envelope sweep and reverb |
-| 02 | Warm Bass | Saw + sub oscillator, low cutoff, driven filter |
-| 03 | Pulse Lead | PWM pulse lead with delay |
-| 04 | Dreamy Keys | Triangle + pulse (octave up) with chorus and reverb |
-| 05 | FM Metallic | Osc2-to-Osc1 frequency cross-modulation for bell-like tones |
-| 06 | Thick Unison | 6-voice unison saw with detune, slop, and distortion |
-| 07 | Resonant Sweep | High resonance filter sweep with saw + square |
-| 08 | Ethereal Pad | Detuned triangles with LFO filter mod, chorus, and heavy reverb |
-| 09 | Pluck | Fast-decay envelope with ping-pong delay |
-| 10 | PWM Strings | LFO-modulated pulse width on dual pulse waves with chorus |
-| 11 | Acid Squelch | Acid filter, mono mode, glide, high resonance — classic 303 |
-| 12 | MS20 Growl | Detuned saws through MS20 filter with drive |
-| 13 | Triple Osc Pad | All 3 oscillators through Sequential SVF with chorus and reverb |
-| 14 | Deep Sub Sine | Pulse wave + sine sub (-2 oct) with LFO pulse width modulation |
-| 15 | Acid Unison | Unison saw + square sub through acid filter with distortion |
-| 16 | Finger Bass | Mono saw + sub, fast filter env, Motown-style bass |
-| 17 | Reese Bass | Mono detuned saws with distortion and slow LFO movement |
-| 18 | Acid Bass 303 | Mono square through acid filter 24dB, high res, glide |
-| 19 | Sync Lead | Hard-synced saw with filter sweep and delay |
-| 20 | Mono Screamer | Saw + pulse through MS20 filter with LFO vibrato |
-| 21 | Portamento Lead | Mono triangle with glide and chorus |
-| 22 | Dark Choir | Three oscillators, slow attack, low cutoff, heavy reverb |
-| 23 | Glass Shimmer | Triangle + high pulse, long envelopes, chorus + reverb |
-| 24 | Analog Strings | Detuned saws through Sequential SVF with ensemble chorus |
-| 25 | Electric Piano | Triangle + pulse, medium filter env, velocity-sensitive |
-| 26 | Clav | Narrow pulse through diode filter, fast percussive decay |
-| 27 | Bell | PolyMod FM (fifth interval) with long release and delay |
-| 28 | Wind Noise | Noise-dominant with resonant LFO filter sweep and reverb |
-| 29 | Sci-Fi Sweep | PolyMod pitch modulation with long filter attack, cinematic |
-| 30 | Arp Sequences | Saw + sub with arp Up 1/16, 2 octaves, ping-pong delay |
-| 31 | Ambient Arp | Triangle with arp Random 1/8T, 3 octaves, heavy reverb + chorus |
+#### Bass (10)
+
+| Preset | What it is for |
+|---|---|
+| Warm Bass | Round and simple. Cutoff sets how much it talks. |
+| Finger Bass | Plucked like a bass guitar. Play softly for a darker tone. |
+| Picked Rock Bass | Bright attack and some grit, to sit under two guitars. Dist Mix sets the dirt. |
+| Deep Sub | Almost a sine. Put it under a guitar riff or a thin bass. |
+| Reese Bass | Two detuned saws that beat against each other. Hold long notes. |
+| Acid Line | Overlap notes to slide. Turn Cutoff and Resonance while it plays. |
+| Square Acid | The hollow version of Acid Line, with an echo in time. |
+| Funk Clav Bass | Short, nasal and bouncy. Good for jams with a tight kick. |
+| Growl Bass | A driven MS-20 style filter. The mod wheel opens it. |
+| Pedal Drone | One low note for a jam to stand on. Slow movement, long release. |
+
+#### Lead (8)
+
+| Preset | What it is for |
+|---|---|
+| Pulse Lead | Clear lead with an echo. It stays out of the way of the vocals. |
+| Sync Lead | Tearing sound: the third envelope sweeps the synced oscillator. |
+| Screamer | Loud, resonant and driven, to trade solos with a guitar. |
+| Whistle Glide | Soft and vocal. Overlap notes to slide between them. |
+| Fat Unison | Six voices on one note. Lower Unison Detune for a tighter sound. |
+| Acid Lead | A wide, squelching stack. Resonance decides how rude it gets. |
+| Video Game Hero | Square wave and quick vibrato, like an old console. |
+| Harmony Fifths | Every note brings its fifth. For riffs that answer the guitars. |
+
+#### Keys (8)
+
+| Preset | What it is for |
+|---|---|
+| Electric Piano | Mellow keys that brighten when you play harder. |
+| Dreamy Keys | Soft chords with chorus and room around them. |
+| Funky Clav | Percussive and dry. Play short chords between the snare hits. |
+| Rock Organ | Drawbars and a little overdrive. The filter envelope is off, so it holds steady. |
+| Church Organ | Full and slow, for the serious part of a silly song. |
+| Synth Brass | Big stabs and swells. Shorten the attack for faster parts. |
+| Stadium Stabs | Bright 80s chords with a wide echo. |
+| Toy Piano | Small and slightly out of tune. Made for comedy bits. |
+
+#### Pads & Strings (9)
+
+| Preset | What it is for |
+|---|---|
+| Classic Saw Pad | Warm bed for a chorus. Cutoff makes room for guitars and vocals. |
+| Ethereal Pad | Slow and airy. Leave space around it. |
+| PWM Strings | Pulse waves whose width keeps moving, as in early string machines. |
+| Analog Strings | A string section for ballads. Play in octaves for more size. |
+| Triple Osc Pad | Three different waves in three octaves. Rich, so play few notes. |
+| Dark Choir | Low, vowel-like voices. Good for horror and fake drama. |
+| Glass Shimmer | High and clear, for the top of an arrangement. |
+| Pulsing Pad | The filter opens and closes on every eighth note, in time with the song. |
+| Jam Bed | Stays behind the band: soft, wide and without highs or deep lows. |
+
+#### Plucks & Bells (6)
+
+| Preset | What it is for |
+|---|---|
+| Pluck | Short and clean with a bouncing echo. |
+| Muted Guitar | Palm-muted picking. Double a guitar part with it. |
+| Bell | FM bell: oscillator 2 bends oscillator 1. Osc 2 Semitone changes the metal. |
+| FM Metallic | Hard and clangy. The filter closes after the hit. |
+| Kalimba | Soft wooden plucks. Works as a loop under talking. |
+| Music Box | Tiny and sweet. The higher you play, the better. |
+
+#### Arps & Rhythm (6)
+
+| Preset | What it is for |
+|---|---|
+| Running Sixteenths | Hold a chord. Follows the tempo of the song. |
+| Ambient Arp | Random notes over three octaves with a long tail. Hold a chord and wait. |
+| Octave Bass Run | Turns one held bass note into a disco line. |
+| Synthwave Drive | Bass in steady sixteenths. Play roots and let it run. |
+| Trance Gate | Chords chopped in sixteenths by the LFO. Hold them. |
+| Up and Down | A gentle eighth-note pattern that leaves room for a singer. |
+
+#### Drums (5)
+
+| Preset | What it is for |
+|---|---|
+| Analog Kick | Play around C2. The amount of Env 3 sets the click. |
+| Analog Snare | Tone and noise. Layer it under an acoustic or e-drum snare. |
+| Tom Drop | Falling toms. Play a run downwards for the fill. |
+| Closed Hat | A short burst of noise. Raise the amp decay for an open hat. |
+| Cowbell | You asked for more of it. |
+
+#### Comedy & Effects (10)
+
+| Preset | What it is for |
+|---|---|
+| Rubber Ducky | Squeaks and quacks. Short notes, high up. |
+| Sad Trombone | Play four falling notes and hold the last one. |
+| UFO Landing | Hold a note. The mod wheel brings it closer. |
+| Robot Talk | Random filter jumps on every sixteenth. Hold one low note. |
+| Boing | A spring on every key. |
+| Laser | Pew. Play fast. |
+| Wind | Noise through a wandering filter. Good behind a spoken intro. |
+| Riser | Hold for eight seconds before the drop, then let go. |
+| Resonant Sweep | One long filter sweep per note. The filter decay sets its length. |
+| Sci-Fi Sweep | Pitch and filter rise together, then fall back. |

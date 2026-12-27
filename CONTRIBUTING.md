@@ -5,7 +5,7 @@ Thank you for your interest in contributing to AnalogSynth! This document covers
 ## Prerequisites
 
 - **CMake** 3.22+
-- **C++17** compiler (Clang, GCC 9+, or MSVC 2019+)
+- **C++20** compiler (Clang, GCC 11+, or MSVC 2019+)
 - **Git** with submodule support
 - **macOS**: Xcode or Command Line Tools
 - **Linux**: ALSA and X11 development packages (`libasound2-dev`, `libx11-dev`, `libxrandr-dev`, `libxcursor-dev`, `libfreetype-dev`, `libfontconfig1-dev`)
@@ -33,7 +33,7 @@ All tests must pass before submitting a pull request.
 
 ## Coding Conventions
 
-- **C++17** standard
+- **C++20** standard
 - **`juce::` prefix** everywhere — no `using namespace juce`
 - **`#pragma once`** for header guards
 - **PascalCase** for class names
