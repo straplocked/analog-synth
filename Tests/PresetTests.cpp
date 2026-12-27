@@ -35,6 +35,7 @@ public:
         testLevels();
         testShapes();
         testMidiMapStays();
+        testStateWithOpenEditor();
         testNoHangingNotes();
         testOldFiles();
     }
@@ -186,6 +187,25 @@ private:
         expectEquals (p.midiLearnManager.getCCForParam ("lpf_cutoff"), 20);
         expectEquals (p.midiLearnManager.getCCForParam ("lpf_resonance"), 21);
         expectWithinAbsoluteError (p.apvts.getRawParameterValue ("global_masterTune")->load(), 442.0f, 0.05f);
+    }
+
+    /** Used to wait forever for a lock it held itself. */
+    void testStateWithOpenEditor()
+    {
+        beginTest ("Loading a session and removing a MIDI mapping while the window is open");
+        AnalogSynthProcessor p;
+        const std::unique_ptr<juce::AudioProcessorEditor> editor (p.createEditor());
+        p.midiLearnManager.assignCC (20, "lpf_cutoff");
+        p.midiLearnManager.assignCC (21, "lpf_resonance");
+        p.midiLearnManager.saveToState();
+        juce::MemoryBlock session;
+        p.getStateInformation (session);
+        p.midiLearnManager.removeMapping ("lpf_cutoff");
+        p.midiLearnManager.removeMappingForCC (21);
+        expectEquals (p.midiLearnManager.getCCForParam ("lpf_cutoff"), -1);
+        p.setStateInformation (session.getData(), (int) session.getSize());
+        expectEquals (p.midiLearnManager.getCCForParam ("lpf_cutoff"), 20);
+        expectEquals (p.midiLearnManager.getCCForParam ("lpf_resonance"), 21);
     }
 
     void testNoHangingNotes()

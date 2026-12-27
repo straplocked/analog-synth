@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The plugin froze when a session was loaded, or a MIDI mapping removed, while its window was open
 - Clicking the preset name did nothing
 - Notes could hang when the arpeggiator, mono or unison was switched while playing
 
